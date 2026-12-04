@@ -6,6 +6,7 @@
 
 std::string headersLinux = R"(
 #include <iostream>
+#include <vector>
 #include <fstream>
 #include <cstdlib>
 #include <random>
@@ -22,6 +23,10 @@ std::string headersLinux = R"(
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+GLFWwindow* window = nullptr;
+int width = 800, height = 800;
+int bufferWidth, bufferHeight;
+
 void print(auto output, bool endline = true) {
     if (endline == true) {
         std::cout << output << std::endl;
@@ -30,15 +35,13 @@ void print(auto output, bool endline = true) {
     }
 }
 
+auto flags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse;
+
 void Interface() {
     ImGui::Begin("ImGui Window");
     ImGui::Text("Hello World");
     ImGui::End();
 }
-
-GLFWwindow* window = nullptr;
-int width = 800, height = 800;
-int bufferWidth, bufferHeight;
 
 int main() {
     glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
@@ -60,6 +63,10 @@ int main() {
     }
     glfwMakeContextCurrent(window);
 
+    float xscale, yscale;
+    glfwGetWindowContentScale(window, &xscale, &yscale);
+    float dpiScale = xscale;
+
     glewExperimental = GL_TRUE;
     if (glewInit() != GLEW_OK) {
         print("Failed To Start GLEW");
@@ -72,6 +79,12 @@ int main() {
     ImGui::CreateContext();
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
+
+    ImGui::GetStyle().ScaleAllSizes(dpiScale);
+
+    ImGuiIO& io = ImGui::GetIO();
+    float baseFontSize = 16.0f;
+    io.Fonts->AddFontFromFileTTF("/usr/share/fonts/google-noto-vf/NotoSans[wght].ttf", baseFontSize * dpiScale); // THIS FONT PATH IS FOR FEDORA. REPLACE WITH YOUR DISTRO'S FONT PATH
 
     while (!glfwWindowShouldClose(window)) {
         glfwPollEvents();
@@ -103,6 +116,7 @@ int main() {
 
 std::string headersWindows = R"(
 #include <iostream>
+#include <vector>
 #include <fstream>
 #include <cstdlib>
 #include <random>
@@ -119,6 +133,10 @@ std::string headersWindows = R"(
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+GLFWwindow* window = nullptr;
+int width = 800, height = 800;
+int bufferWidth, bufferHeight;
+
 void print(auto output, bool endline = true) {
     if (endline == true) {
         std::cout << output << std::endl;
@@ -127,15 +145,13 @@ void print(auto output, bool endline = true) {
     }
 }
 
+auto flags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse;
+
 void Interface() {
     ImGui::Begin("ImGui Window");
     ImGui::Text("Hello World");
     ImGui::End();
 }
-
-GLFWwindow* window = nullptr;
-int width = 800, height = 800;
-int bufferWidth, bufferHeight;
 
 int main() {
     if (!glfwInit()) {
@@ -199,6 +215,7 @@ int main() {
 
 std::string headersMac = R"(
 #include <iostream>
+#include <vector>
 #include <fstream>
 #include <cstdlib>
 #include <random>
@@ -215,6 +232,10 @@ std::string headersMac = R"(
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+GLFWwindow* window = nullptr;
+int width = 800, height = 800;
+int bufferWidth, bufferHeight;
+
 void print(auto output, bool endline = true) {
     if (endline == true) {
         std::cout << output << std::endl;
@@ -223,15 +244,13 @@ void print(auto output, bool endline = true) {
     }
 }
 
+auto flags = ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse;
+
 void Interface() {
     ImGui::Begin("ImGui Window");
     ImGui::Text("Hello World");
     ImGui::End();
 }
-
-GLFWwindow* window = nullptr;
-int width = 800, height = 800;
-int bufferWidth, bufferHeight;
 
 int main() {
     if (!glfwInit()) {
@@ -302,31 +321,37 @@ void createFile(std::string operatingSystem) {
     std::cout << std::endl;
 
     if (operatingSystem == "LINUX") {
-        std::cout << "Input Path(no / needed on front or end) : ";
+        std::cout << "Input Path(Example : Documents Or Documents/Projects ) NO SPACES : ";
         std::cin >> path;
         std::cout << std::endl;
 
-        std::string fullPath = "/" + path + "/" + fileName;
+        const char* homeDir = getenv("HOME");
+
+        std::string fullPath = std::string(homeDir) + "/" + path + "/" + fileName;
 
         std::ofstream file(fullPath);
         file << headersLinux << std::endl;
         file.close();
     } else if (operatingSystem == "WINDOWS") {
-        std::cout << "Input Path : ";
+        const char* user = std::getenv("USERPROFILE");
+
+        std::cout << "Input Path NO SPACES : ";
         std::cin >> path;
         std::cout << std::endl;
 
-        std::string fullPath = path + fileName;
+        std::string fullPath = std::string(user) + R"(\)" + path + R"(\)" + fileName;
 
         std::ofstream file(fullPath);
         file << headersWindows << std::endl;
         file.close();
     } else if (operatingSystem == "MACOS") {
-        std::cout << "Input Path(no / needed on front or end) : ";
+        std::cout << "Input Path(no / needed on front or end) NO SPACES : ";
         std::cin >> path;
         std::cout << std::endl;
 
-        std::string fullPath = "/" + path + "/" + fileName;
+        const char* homeDir = getenv("HOME");
+
+        std::string fullPath = std::string(homeDir) + "/" + path + "/" + fileName;
 
         std::ofstream file(fullPath);
         file << headersMac << std::endl;
